@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 const MODES = [
-  { key: "pleb", label: "PLEB", blurb: "Two tiny primes, product under 100. Do it in your head." },
-  { key: "whale", label: "WHALE", blurb: "Product under 1,000. Warm up those neurons." },
-  { key: "satoshi", label: "SATOSHI", blurb: "A 16-digit monster. You'll basically need to write code." },
+  { key: "shrimp", label: "SHRIMP", blurb: "Mental math." },
+  { key: "whale", label: "WHALE", blurb: "Good luck." },
+  { key: "satoshi", label: "SATOSHI", blurb: "Thoughts and prayers." },
 ];
 
 // Format a number-string with commas, even when it's too big for plain JS numbers.
@@ -19,7 +19,7 @@ function fmt(nStr) {
 }
 
 export default function Home() {
-  const [mode, setMode] = useState("pleb");
+  const [mode, setMode] = useState("shrimp");
   const [challenge, setChallenge] = useState(null); // { n, token }
   const [a, setA] = useState("");
   const [b, setB] = useState("");
@@ -125,7 +125,8 @@ export default function Home() {
   return (
     <div className="wrap">
       <h1 className="title">
-        CAN YOU HACK <span className="btc">BTC</span><span className="q">?</span>
+        CAN YOU HACK <span className="btc">BTC</span><span className="star">*</span>
+        <span className="q">?</span>
       </h1>
       <p className="tagline">
         Every number below is two secret primes multiplied together. Find them and{" "}
@@ -148,14 +149,10 @@ export default function Home() {
         <div className="mode-blurb">{blurb}</div>
       </div>
 
-      {/* target + answer */}
+      {/* target + answer, as an equation to fill in: prime × prime = target */}
       <div className="panel">
-        <div className="target-label">Target number</div>
-        <div className={`target ${challenge ? "" : "empty"}`}>
-          {challenge ? fmt(challenge.n) : "— — — —"}
-        </div>
-
-        <div className="row" style={{ marginTop: 14 }}>
+        <div className="target-label">Fill in the blanks</div>
+        <div className="equation">
           <input
             className="factor"
             inputMode="numeric"
@@ -164,7 +161,7 @@ export default function Home() {
             onChange={(e) => setA(e.target.value.replace(/[^0-9]/g, ""))}
             disabled={!challenge || !!win}
           />
-          <span className="times">×</span>
+          <span className="op">×</span>
           <input
             className="factor"
             inputMode="numeric"
@@ -173,9 +170,13 @@ export default function Home() {
             onChange={(e) => setB(e.target.value.replace(/[^0-9]/g, ""))}
             disabled={!challenge || !!win}
           />
+          <span className="op">=</span>
+          <span className={`target-inline ${challenge ? "" : "empty"}`}>
+            {challenge ? fmt(challenge.n) : "?"}
+          </span>
         </div>
 
-        <div className="row" style={{ marginTop: 14 }}>
+        <div className="row" style={{ marginTop: 16 }}>
           {!win && (
             <button className="action" onClick={crackIt} disabled={busy || !challenge}>
               {busy ? "…" : "CRACK IT →"}
@@ -260,17 +261,21 @@ export default function Home() {
 
       {/* explainer */}
       <div className="explainer">
-        <b>Why this is bitcoin:</b> multiplying two primes is easy; splitting the answer
-        back apart is hard. Our nastiest number is 16 digits — and a laptop still cracks it
-        in seconds. A real Bitcoin key is a <span className="big">256-bit</span> number —
-        about <span className="big">78 digits</span>. To crack <span className="big">that</span>{" "}
-        the same way, you'd need every computer on Earth running far longer than the universe
-        has existed. That gap is the whole reason your coins stay yours.
+        <b>The point:</b> multiplying is easy; un-multiplying is brutally hard. Our nastiest
+        number is 16 digits and a laptop still cracks it in seconds — but the keys guarding
+        real bitcoin are so enormous that every computer on Earth couldn't crack one before
+        the universe ends. That one-way gap is what keeps your coins yours.
         <div className="prizes">
           <span className="pill">bitcoin++ TORONTO</span>
           <span className="pill">⚡ WAVELENGTH</span>
           <span className="pill">⛓ OPENTIMESTAMPS</span>
         </div>
+        <p className="confession">
+          <span className="star">*</span> Small confession: factoring primes like this is RSA —
+          the encryption behind most of the web — not bitcoin itself. Bitcoin uses elliptic-curve
+          crypto, a different lock with the same one-way trick: easy forward, hopeless in reverse.
+          We went with primes because a simple version of ECC seemed annoying to do.
+        </p>
       </div>
     </div>
   );
