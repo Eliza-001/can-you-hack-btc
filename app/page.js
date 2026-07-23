@@ -51,10 +51,9 @@ export default function Home() {
   const reward = activeMode.sats;
 
   useEffect(() => {
-    fetch("/api/last")
-      .then((r) => r.json())
-      .then((d) => setLast(d.last))
-      .catch(() => {});
+    // No shared database, so the ticker only ever shows YOUR own win this session
+    // (set in crackIt). We don't fetch a "global" last win — on serverless it'd be
+    // a random server copy's memory and misleading to show as if it were yours.
     // Am I the operator? (?admin=SECRET in the address bar unlocks the switch.)
     const s = new URLSearchParams(window.location.search).get("admin");
     if (s) setAdminSecret(s);
@@ -421,12 +420,12 @@ export default function Home() {
       <div className="ticker">
         {last ? (
           <>
-            LAST CRACKED: <b>{fmt(last.n)}</b> ({last.mode}) ·{" "}
+            YOU CRACKED <b>{fmt(last.n)}</b> ({last.mode}) at{" "}
             {new Date(last.at).toLocaleTimeString()} ·{" "}
             {last.stamped ? <span className="chain">⛓ etched into Bitcoin</span> : "fingerprint recorded"}
           </>
         ) : (
-          <>No one has cracked a number yet. Be the first.</>
+          <>Crack a number and it’ll show up here.</>
         )}
       </div>
 
