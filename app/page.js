@@ -28,6 +28,8 @@ export default function Home() {
   const [win, setWin] = useState(null); // { payout, timestamp }
   const [realClaim, setRealClaim] = useState(null); // { payout, qr }
   const [last, setLast] = useState(null);
+  const [modeInfo, setModeInfo] = useState(null); // { realEnabled, walletConfigured }
+  const [adminSecret, setAdminSecret] = useState(null); // set if ?admin=... is in the URL
 
   const blurb = MODES.find((m) => m.key === mode)?.blurb || "";
 
@@ -36,7 +38,33 @@ export default function Home() {
       .then((r) => r.json())
       .then((d) => setLast(d.last))
       .catch(() => {});
+    // Am I the operator? (?admin=SECRET in the address bar unlocks the switch.)
+    const s = new URLSearchParams(window.location.search).get("admin");
+    if (s) setAdminSecret(s);
+    refreshMode();
   }, []);
+
+  function refreshMode() {
+    fetch("/api/admin")
+      .then((r) => r.json())
+      .then(setModeInfo)
+      .catch(() => {});
+  }
+
+  async function toggleReal(next) {
+    try {
+      const r = await fetch("/api/admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ secret: adminSecret, enabled: next }),
+      });
+      const d = await r.json();
+      if (d.ok) setModeInfo((m) => ({ ...m, realEnabled: d.realEnabled }));
+      else alert(d.reason || "Couldn't flip the switch.");
+    } catch {
+      alert("Couldn't reach the server.");
+    }
+  }
 
   async function getTarget(nextMode = mode) {
     setBusy(true);
@@ -132,6 +160,13 @@ export default function Home() {
         Every number below is two secret primes multiplied together. Find them and{" "}
         <b>win a satoshi</b>. This is how bitcoin keeps your money safe — sort of.
       </p>
+
+      {/* live mode badge: is the app handing out real money right now? */}
+      {modeInfo && (
+        <div className={`mode-badge ${modeInfo.realEnabled ? "live" : "practice"}`}>
+          {modeInfo.realEnabled ? "⚡ LIVE — winners pull REAL sats" : "◈ PRACTICE MODE — no real money"}
+        </div>
+      )}
 
       {/* difficulty */}
       <div className="panel">
@@ -275,6 +310,22 @@ export default function Home() {
           <span className="pill">bitcoin++ TORONTO</span>
         </div>
       </div>
+
+      {/* operator-only switch — visible only if you opened the page with ?admin=SECRET */}
+      {adminSecret && modeInfo && (
+        <div className="admin-bar">
+          <span>OPERATOR</span>
+          <button
+            className={`ghost ${modeInfo.realEnabled ? "orange" : ""}`}
+            onClick={() => toggleReal(!modeInfo.realEnabled)}
+          >
+            {modeInfo.realEnabled ? "Switch to PRACTICE" : "Go LIVE (real sats) →"}
+          </button>
+          {modeInfo.realEnabled && !modeInfo.walletConfigured && (
+            <span className="admin-warn">⚠ no wallet keys — will still simulate</span>
+          )}
+        </div>
+      )}
     </div>
   );
 }
