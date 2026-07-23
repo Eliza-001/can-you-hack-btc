@@ -237,6 +237,24 @@ button.orange:hover { border-color: var(--orange); }
 
 /* ---- win panel ---- */
 .win-title { font-size: 24px; font-weight: 800; color: var(--green); margin: 0 0 4px; }
+.win-sub {
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+  max-width: 420px;
+  margin: 0 auto 24px;
+}
+.win-sub b { color: var(--orange); font-weight: 700; word-break: break-all; }
+.reward { margin: 4px 0 0; }
+.reward-cap { color: var(--muted); font-size: 12.5px; line-height: 1.6; margin-top: 14px; }
+.ots-line {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.3px;
+  margin-top: 26px;
+  padding-top: 18px;
+  border-top: 1px dashed var(--line);
+}
 .pill {
   display: inline-block;
   font-size: 11px;

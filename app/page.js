@@ -231,53 +231,38 @@ export default function Home() {
       {win && (
         <div className="panel win">
           <div className="win-title">◈ ACCESS GRANTED</div>
+          <p className="win-sub">
+            You found both primes. {challenge && <b>{fmt(challenge.n)}</b>} is cracked.
+          </p>
 
-          {/* signet payout */}
-          <div style={{ marginTop: 8 }}>
-            <span className={`pill ${win.payout?.simulated ? "sim" : "live"}`}>
-              {win.payout?.simulated ? "SIMULATED" : "LIVE"}
-            </span>
-            <span className="pill">SIGNET · WAVELENGTH</span>
-            <div style={{ marginTop: 6 }}>+{win.payout?.amountSats || 1} practice sat — {win.payout?.message}</div>
-          </div>
-
-          {/* opentimestamps */}
-          <div style={{ marginTop: 16 }}>
-            <span className={`pill ${win.timestamp?.ok ? "live" : "sim"}`}>OPENTIMESTAMPS</span>
-            <div style={{ marginTop: 6 }}>
-              ⛓ This win is being etched into the Bitcoin blockchain. {win.timestamp?.info}
-            </div>
-            {win.timestamp?.hashHex && (
-              <div className="mono-sm" style={{ marginTop: 6 }}>
-                fingerprint: {win.timestamp.hashHex.slice(0, 32)}…
-              </div>
-            )}
-          </div>
-
-          {/* real sat */}
-          <div style={{ marginTop: 18 }}>
+          {/* your sat — one reveal, no clutter */}
+          <div className="reward">
             {!realClaim ? (
-              <button className="ghost orange" onClick={claimReal} disabled={busy}>
-                ⚡ ALSO PULL 1 REAL SAT →
+              <button className="action" onClick={claimReal} disabled={busy}>
+                {busy ? "…" : "⚡ Claim your sat →"}
               </button>
             ) : realClaim.error ? (
               <div className="status err">{realClaim.error}</div>
             ) : (
-              <div>
-                <span className={`pill ${realClaim.payout?.simulated ? "sim" : "live"}`}>
-                  {realClaim.payout?.simulated ? "SIMULATED" : "LIVE"}
-                </span>
-                <span className="pill">MAINNET · YOUR WALLET</span>
-                <div style={{ marginTop: 6 }}>{realClaim.payout?.message}</div>
+              <>
                 {realClaim.qr && (
                   <div className="qr">
-                    <img src={realClaim.qr} alt="Scan to claim 1 sat" />
+                    <img src={realClaim.qr} alt="Scan to claim your sat" />
                   </div>
                 )}
-                <div className="mono-sm" style={{ marginTop: 8 }}>{realClaim.payout?.lnurl}</div>
-              </div>
+                <div className="reward-cap">
+                  {realClaim.payout?.simulated
+                    ? "Practice sat — no real money moved."
+                    : "Scan within 60s with any Lightning wallet to pull 1 real sat."}
+                </div>
+              </>
             )}
           </div>
+
+          {/* one quiet nod to the on-chain stamp */}
+          {win.timestamp?.ok && (
+            <div className="ots-line">⛓ Stamped onto the Bitcoin blockchain via OpenTimestamps</div>
+          )}
         </div>
       )}
 
