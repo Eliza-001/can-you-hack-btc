@@ -246,6 +246,7 @@ button.orange:hover { border-color: var(--orange); }
 
 .prizes { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 20px; }
 .prizes .pill { font-size: 10px; }
+.footer-badge { margin-top: 40px; }
 
 .confession {
   max-width: 600px;

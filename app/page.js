@@ -265,17 +265,15 @@ export default function Home() {
         number is 16 digits and a laptop still cracks it in seconds — but the keys guarding
         real bitcoin are so enormous that every computer on Earth couldn't crack one before
         the universe ends. That one-way gap is what keeps your coins yours.
-        <div className="prizes">
-          <span className="pill">bitcoin++ TORONTO</span>
-          <span className="pill">⚡ WAVELENGTH</span>
-          <span className="pill">⛓ OPENTIMESTAMPS</span>
-        </div>
         <p className="confession">
           <span className="star">*</span> Small confession: factoring primes like this is RSA —
           the encryption behind most of the web — not bitcoin itself. Bitcoin uses elliptic-curve
           crypto, a different lock with the same one-way trick: easy forward, hopeless in reverse.
           We went with primes because a simple version of ECC seemed annoying to do.
         </p>
+        <div className="prizes footer-badge">
+          <span className="pill">bitcoin++ TORONTO</span>
+        </div>
       </div>
     </div>
   );
