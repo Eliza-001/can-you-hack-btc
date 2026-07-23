@@ -23,6 +23,22 @@ proven, working way around both. Follow it top to bottom.
 - These live ONLY in Vercel and in your local `.env.local` (which is gitignored
   and never uploaded). That's why the deployed site needs its own copy.
 
+## Wavelength on prod (read this once)
+
+The **⚡ Claim via Wavelength** button needs the ~20MB wasm wallet in
+`public/wavewalletdk/`. That folder is **gitignored, but `vercel build --prebuilt`
+reads your laptop's filesystem, not git** — so whatever is in `public/wavewalletdk/`
+at build time **does** ship to prod. Two cases:
+
+- **Want Wavelength live:** make sure the assets are present before you build
+  (see the fetch command in `README.md`). They'll be bundled automatically.
+- **Don't want it on prod:** delete `public/wavewalletdk/` before `vercel build`.
+  The button then just shows its harmless "couldn't start" note; nothing else breaks.
+
+`next.config.mjs` also sets `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy`
+headers (the wallet's storage needs them). They're safe — the site loads no
+cross-origin resources — and apply to prod as well.
+
 ## Deploy — every time, in order
 
 Run these from the project folder (`Desktop/can-you-hack-btc`):

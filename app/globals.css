@@ -338,3 +338,45 @@ button.orange:hover { border-color: var(--orange); }
   color: var(--muted);
 }
 .confession .star { color: var(--orange); font-weight: 700; margin-right: 2px; }
+
+/* ── Wavelength (isolated second payout path) ─────────────────────────────── */
+.wl-wrap { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 16px; }
+.wl-box {
+  border: 1px solid #8a5410;
+  border-radius: 12px;
+  background: rgba(247, 147, 26, 0.05);
+  padding: 16px;
+  text-align: center;
+}
+.wl-title {
+  color: var(--orange);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 12px;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+.wl-status { color: var(--text); font-size: 14px; margin-bottom: 10px; min-height: 20px; }
+.wl-cap { color: var(--muted); font-size: 12px; margin-top: 8px; }
+.wl-invoice {
+  width: 100%;
+  margin-top: 10px;
+  background: #05070a;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--green);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  padding: 8px;
+  resize: none;
+  word-break: break-all;
+}
+.wl-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+}

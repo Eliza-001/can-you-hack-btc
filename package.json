@@ -8,6 +8,8 @@
     "start": "next start"
   },
   "dependencies": {
+    "@lightninglabs/wavelength-react": "^0.1.0",
+    "@lightninglabs/wavelength-web": "^0.1.0",
     "next": "16.2.11",
     "opentimestamps": "^0.4.9",
     "qrcode": "^1.5.4",

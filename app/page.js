@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import QRCode from "qrcode";
+
+// Sealed-off Wavelength demo — loaded ONLY when a winner taps its button, so the
+// 19MB wasm never touches a normal player. ssr:false keeps it purely client-side.
+const WavelengthClaim = dynamic(() => import("./wavelength/WavelengthClaim"), {
+  ssr: false,
+  loading: () => <div className="wl-note">⚡ Loading Wavelength…</div>,
+});
 
 const MODES = [
   { key: "shrimp", label: "SHRIMP", blurb: "Mental math.", sats: 1 },
@@ -36,6 +44,7 @@ export default function Home() {
   const [modeInfo, setModeInfo] = useState(null); // { realEnabled, walletConfigured }
   const [adminSecret, setAdminSecret] = useState(null); // set if ?admin=... is in the URL
   const [cheat, setCheat] = useState(null); // { sats, bolt11, paymentHash, ticket, qr, paid, ... }
+  const [showWave, setShowWave] = useState(false); // second, isolated Wavelength claim path
 
   const activeMode = MODES.find((m) => m.key === mode) || MODES[0];
   const blurb = activeMode.blurb;
@@ -79,6 +88,7 @@ export default function Home() {
     setWin(null);
     setRealClaim(null);
     setCheat(null);
+    setShowWave(false);
     setA("");
     setB("");
     setStatus({ text: "Fetching target…", kind: "" });
@@ -101,6 +111,7 @@ export default function Home() {
     setWin(null);
     setRealClaim(null);
     setCheat(null);
+    setShowWave(false);
     setStatus({ text: "Get a target to begin.", kind: "" });
   }
 
@@ -383,6 +394,18 @@ export default function Home() {
           {win.timestamp?.ok && (
             <div className="ots-line">⛓ Stamped onto the Bitcoin blockchain via OpenTimestamps</div>
           )}
+
+          {/* second, fully isolated payout path: Lightning Labs' Wavelength.
+              A self-custodial wallet booted right in the browser — no node. */}
+          <div className="wl-wrap">
+            {!showWave ? (
+              <button className="ghost" onClick={() => setShowWave(true)}>
+                ⚡ Or claim via Wavelength (signet) →
+              </button>
+            ) : (
+              <WavelengthClaim amountSat={reward} />
+            )}
+          </div>
         </div>
       )}
 
