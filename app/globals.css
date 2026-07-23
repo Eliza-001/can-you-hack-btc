@@ -147,6 +147,7 @@ body::before {
   margin: 18px 0 0;
   min-height: 16px;
 }
+.reward-tag { color: var(--orange); font-weight: 700; }
 
 .target-label {
   display: block;
@@ -196,6 +197,14 @@ input.factor:focus { border-color: var(--green); box-shadow: 0 0 14px rgba(61, 2
 
 /* button rows are centered */
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: center; }
+/* the three-across control row: GET TARGET | CRACK IT (bigger) | CHEAT */
+.button-row { flex-wrap: nowrap; }
+.button-row > button { flex: 1 1 0; min-width: 0; }
+.button-row > .action.big { flex: 1.5 1 0; }
+@media (max-width: 460px) {
+  .button-row { flex-wrap: wrap; }
+  .button-row > button { flex: 1 1 100%; }
+}
 
 button.action {
   background: var(--green);
@@ -213,6 +222,7 @@ button.action {
 button.action:hover { filter: brightness(1.1); }
 button.action:active { transform: translateY(1px); }
 button.action:disabled { opacity: 0.4; cursor: not-allowed; }
+button.action.big { font-size: 17px; padding: 17px 22px; letter-spacing: 0.5px; }
 
 button.ghost {
   background: transparent;
@@ -228,6 +238,22 @@ button.ghost {
 button.ghost:hover { border-color: var(--green); }
 button.orange { color: var(--orange); border-color: #8a5410; }
 button.orange:hover { border-color: var(--orange); }
+
+/* ---- cheat box (buy the answer) ---- */
+.cheat-box {
+  text-align: center;
+  margin: 20px auto 0;
+  padding: 22px 20px;
+  max-width: 360px;
+  background: var(--panel-2);
+  border: 1px solid #6b4a12;
+  border-radius: 12px;
+}
+.cheat-title { font-size: 16px; font-weight: 800; color: var(--orange); margin-bottom: 6px; }
+.cheat-sub { color: var(--muted); font-size: 13px; line-height: 1.6; margin: 0 auto 6px; max-width: 300px; }
+.cheat-sub b { color: var(--orange); }
+.cheat-done { color: var(--text); font-size: 13.5px; line-height: 1.6; }
+.cheat-done b { color: var(--green); }
 
 .status { text-align: center; font-size: 13px; margin: 20px 2px 0; min-height: 18px; }
 .status.err { color: var(--red); }

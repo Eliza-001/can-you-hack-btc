@@ -4,10 +4,15 @@ import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 
 const MODES = [
-  { key: "shrimp", label: "SHRIMP", blurb: "Mental math." },
-  { key: "whale", label: "WHALE", blurb: "Good luck." },
-  { key: "satoshi", label: "SATOSHI", blurb: "Thoughts and prayers." },
+  { key: "shrimp", label: "SHRIMP", blurb: "Mental math.", sats: 1 },
+  { key: "whale", label: "WHALE", blurb: "Good luck.", sats: 2 },
+  { key: "satoshi", label: "SATOSHI", blurb: "Thoughts and prayers.", sats: 3 },
 ];
+
+// "1 sat" / "2 sats"
+function sats(n) {
+  return `${n} sat${n === 1 ? "" : "s"}`;
+}
 
 // Format a number-string with commas, even when it's too big for plain JS numbers.
 function fmt(nStr) {
@@ -30,8 +35,11 @@ export default function Home() {
   const [last, setLast] = useState(null);
   const [modeInfo, setModeInfo] = useState(null); // { realEnabled, walletConfigured }
   const [adminSecret, setAdminSecret] = useState(null); // set if ?admin=... is in the URL
+  const [cheat, setCheat] = useState(null); // { sats, bolt11, paymentHash, ticket, qr, paid, ... }
 
-  const blurb = MODES.find((m) => m.key === mode)?.blurb || "";
+  const activeMode = MODES.find((m) => m.key === mode) || MODES[0];
+  const blurb = activeMode.blurb;
+  const reward = activeMode.sats;
 
   useEffect(() => {
     fetch("/api/last")
@@ -70,6 +78,7 @@ export default function Home() {
     setBusy(true);
     setWin(null);
     setRealClaim(null);
+    setCheat(null);
     setA("");
     setB("");
     setStatus({ text: "Fetching target…", kind: "" });
@@ -91,8 +100,82 @@ export default function Home() {
     setChallenge(null);
     setWin(null);
     setRealClaim(null);
+    setCheat(null);
     setStatus({ text: "Get a target to begin.", kind: "" });
   }
+
+  // Fill the two inputs with the revealed primes.
+  function revealAnswer(factors) {
+    if (Array.isArray(factors) && factors.length === 2) {
+      setA(String(factors[0]));
+      setB(String(factors[1]));
+    }
+  }
+
+  // Cheat: open an invoice for double the prize; when it's paid we get the primes.
+  async function startCheat() {
+    if (!challenge || cheat) return;
+    setBusy(true);
+    setCheat({ loading: true });
+    try {
+      const r = await fetch("/api/cheat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: challenge.token }),
+      });
+      const d = await r.json();
+      if (!d.ok) {
+        setCheat({ error: d.reason || "Couldn't open an invoice." });
+        return;
+      }
+      // Practice mode has no wallet — it reveals immediately.
+      if (d.factors) {
+        revealAnswer(d.factors);
+        setCheat({ sats: d.sats, paid: true, simulated: true });
+        setStatus({ text: "Answer filled in. Hit CRACK IT.", kind: "" });
+        return;
+      }
+      let qr = null;
+      try {
+        qr = await QRCode.toDataURL(`lightning:${d.bolt11}`, { margin: 1, width: 200 });
+      } catch {}
+      setCheat({ sats: d.sats, bolt11: d.bolt11, paymentHash: d.paymentHash, ticket: d.ticket, qr, paid: false });
+    } catch {
+      setCheat({ error: "Something broke — try again." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // While a cheat invoice is open, quietly poll until it's paid.
+  useEffect(() => {
+    if (!cheat || cheat.paid || !cheat.paymentHash || !challenge) return;
+    let stopped = false;
+    const id = setInterval(async () => {
+      try {
+        const r = await fetch("/api/cheat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            token: challenge.token,
+            action: "check",
+            paymentHash: cheat.paymentHash,
+            ticket: cheat.ticket,
+          }),
+        });
+        const d = await r.json();
+        if (!stopped && d.ok && d.paid) {
+          revealAnswer(d.factors);
+          setCheat((c) => (c ? { ...c, paid: true } : c));
+          setStatus({ text: "Answer filled in. Hit CRACK IT.", kind: "" });
+        }
+      } catch {}
+    }, 2500);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+    };
+  }, [cheat?.paymentHash, cheat?.paid, challenge]);
 
   async function crackIt() {
     if (!challenge) {
@@ -181,7 +264,9 @@ export default function Home() {
             </button>
           ))}
         </div>
-        <div className="mode-blurb">{blurb}</div>
+        <div className="mode-blurb">
+          {blurb} <span className="reward-tag">· wins {sats(reward)}</span>
+        </div>
       </div>
 
       {/* target + answer, as an equation to fill in: prime × prime = target */}
@@ -211,20 +296,55 @@ export default function Home() {
           </span>
         </div>
 
-        <div className="row" style={{ marginTop: 16 }}>
-          {!win && (
-            <button className="action" onClick={crackIt} disabled={busy || !challenge}>
-              {busy ? "…" : "CRACK IT →"}
-            </button>
-          )}
+        <div className="row button-row" style={{ marginTop: 16 }}>
           <button className="ghost" onClick={() => getTarget()} disabled={busy}>
             {challenge ? "NEW TARGET" : "GET TARGET"}
+          </button>
+          <button className="action big" onClick={crackIt} disabled={busy || !challenge || !!win}>
+            {busy ? "…" : "CRACK IT →"}
+          </button>
+          <button
+            className="ghost orange"
+            onClick={startCheat}
+            disabled={busy || !challenge || !!win || !!cheat}
+            title="Buy the answer for double the prize"
+          >
+            😈 CHEAT
           </button>
         </div>
 
         <div className={`status ${status.kind}`}>
           <span className="blink">▊</span> {status.text}
         </div>
+
+        {/* cheat: pay double the prize, get the primes */}
+        {cheat && !win && (
+          <div className="cheat-box">
+            {cheat.error ? (
+              <div className="status err">{cheat.error}</div>
+            ) : cheat.loading ? (
+              <div className="status">Opening an invoice…</div>
+            ) : cheat.paid ? (
+              <div className="cheat-done">
+                😈 Bought. Both primes are filled in above — hit <b>CRACK IT</b>.
+                {cheat.simulated && <div className="mono-sm" style={{ marginTop: 6 }}>(practice mode — no real payment)</div>}
+              </div>
+            ) : (
+              <>
+                <div className="cheat-title">😈 Buy the answer</div>
+                <p className="cheat-sub">
+                  Pay <b>{sats(cheat.sats)}</b> — double the prize — and we'll hand you both primes.
+                </p>
+                {cheat.qr && (
+                  <div className="qr">
+                    <img src={cheat.qr} alt="Scan to pay" />
+                  </div>
+                )}
+                <div className="reward-cap">Scan with any Lightning wallet · waiting for payment…</div>
+              </>
+            )}
+          </div>
+        )}
       </div>
 
       {/* win */}
@@ -252,8 +372,8 @@ export default function Home() {
                 )}
                 <div className="reward-cap">
                   {realClaim.payout?.simulated
-                    ? "Practice sat — no real money moved."
-                    : "Scan within 60s with any Lightning wallet to pull 1 real sat."}
+                    ? "Practice sats — no real money moved."
+                    : `Scan within 60s with any Lightning wallet to pull ${sats(realClaim.payout?.amountSats || reward)} real.`}
                 </div>
               </>
             )}

@@ -1,7 +1,7 @@
 // POST /api/claim  { token, a, b, rail }
 // The player submits their two primes. We re-check the win on the server, pay the
 // requested rail once, and (on the first claim) stamp the win onto Bitcoin.
-import { verifyAnswer } from "../../../lib/game";
+import { verifyAnswer, MODES } from "../../../lib/game";
 import { signetPayout, realPayout } from "../../../lib/payout";
 import { stampWin } from "../../../lib/timestamp";
 import { isSpent, markSpent, setLastWin } from "../../../lib/state";
@@ -33,10 +33,11 @@ export async function POST(request) {
   }
   markSpent(railKey);
 
-  // 3. Pay the requested rail.
+  // 3. Pay the requested rail — amount depends on the tier that was cracked.
+  const amountSats = MODES[payload.mode]?.sats || 1;
   let payout;
   try {
-    payout = rail === "real" ? await realPayout() : await signetPayout();
+    payout = rail === "real" ? await realPayout(amountSats) : await signetPayout(amountSats);
   } catch {
     return Response.json({ ok: false, reason: "Payout hiccup — try again." }, { status: 500 });
   }
