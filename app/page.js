@@ -208,7 +208,15 @@ export default function Home() {
       }
       setWin(d);
       setStatus({ text: "ACCESS GRANTED.", kind: "ok" });
-      fetch("/api/last").then((x) => x.json()).then((x) => setLast(x.last)).catch(() => {});
+      // Show OUR win in the ticker immediately. On the live (serverless) site the
+      // /api/last round-trip can land on a different, empty server copy and come
+      // back "no one has cracked it" — so trust what we just cracked right here.
+      setLast({
+        n: challenge.n,
+        mode,
+        at: new Date().toISOString(),
+        stamped: !!d.timestamp?.ok,
+      });
     } catch {
       setStatus({ text: "Something broke — try again.", kind: "err" });
     } finally {
