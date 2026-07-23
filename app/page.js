@@ -194,7 +194,7 @@ export default function Home() {
 
       {/* win */}
       {win && (
-        <div className="panel">
+        <div className="panel win">
           <div className="win-title">◈ ACCESS GRANTED</div>
 
           {/* signet payout */}
