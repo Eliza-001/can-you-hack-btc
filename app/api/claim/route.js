@@ -6,6 +6,10 @@ import { signetPayout, realPayout } from "../../../lib/payout";
 import { stampWin } from "../../../lib/timestamp";
 import { isSpent, markSpent, setLastWin } from "../../../lib/state";
 
+// Give the function room: a cold start + OpenTimestamps stamping shouldn't be
+// cut short. The stamp itself is capped at 5s inside stampWin.
+export const maxDuration = 20;
+
 export async function POST(request) {
   let body;
   try {
